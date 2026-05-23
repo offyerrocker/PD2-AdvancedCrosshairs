@@ -1270,16 +1270,20 @@ function AdvancedCrosshair:LoadCrosshairAddons(addons_dir)
 							if addon_id == true then --megapack
 								self:log("Loading Crosshairs megapack " .. foldername .. "...")
 								for crosshair_id,crosshair_data in pairs(addon_data) do 
-									if type(crosshair_data.parts) == "table" then 
-										load_addon_textures(addon_path,foldername,crosshair_data.parts)
+									if type(crosshair_data) == "table" then
+										if type(crosshair_data.parts) == "table" then 
+											load_addon_textures(addon_path,foldername,crosshair_data.parts)
+										else
+											self:log("Error: LoadCrosshairAddons() megapack " .. addon_lua_file_path .. " contains invalid parts data: " .. tostring(addon_data.parts) .. " (table expected, got " .. type(addon_data.parts) .. ").")
+											break
+										end
+										self:AddCustomCrosshair(crosshair_id,crosshair_data)
 									else
-										self:log("Error: LoadCrosshairAddons() megapack " .. addon_lua_file_path .. " contains invalid parts data: " .. tostring(addon_data.parts) .. " (table expected, got " .. type(addon_data.parts) .. ").")
-										break
+										self:log("Error: LoadCrosshairAddons() " .. addon_lua_file_path .. " returned invalid data in sub-item. Expected results: [string],[table]. Got: [" .. type(crosshair_id) .. "] " .. tostring(crosshair_id) .. ", [" .. type(crosshair_data) .. "] " .. tostring(crosshair_data) .. ".")
 									end
-									self:AddCustomCrosshair(crosshair_id,crosshair_data)
 								end
 								self:log("Done loading Crosshairs megapack " .. foldername .. ".")
-							else
+							else -- individual addon, not megapack
 								if type(addon_data.parts) == "table" then 
 									load_addon_textures(addon_path,foldername,addon_data.parts)
 								else
@@ -1289,7 +1293,7 @@ function AdvancedCrosshair:LoadCrosshairAddons(addons_dir)
 								self:AddCustomCrosshair(addon_id,addon_data)
 							end
 						else
-							self:log("Error: LoadCrosshairAddons() " .. addon_lua_file_path .. " returned invalid data. Expected results: [string],[table]. Got: [" .. type(id) .. "] " .. tostring(id) .. ", [" .. type(addon_data) .. "] " .. tostring(addon_data) .. ".")
+							self:log("Error: LoadCrosshairAddons() " .. addon_lua_file_path .. " returned invalid data. Expected results: [string],[table]. Got: [" .. type(addon_id) .. "] " .. tostring(addon_id) .. ", [" .. type(addon_data) .. "] " .. tostring(addon_data) .. ".")
 						end
 					end
 				end
@@ -1416,16 +1420,20 @@ function AdvancedCrosshair:LoadHitmarkerAddons(addons_dir)
 							if addon_id == true then --megapack
 								self:log("Loading Hitmarkers megapack " .. foldername .. "...")
 								for hitmarker_id,hitmarker_data in pairs(addon_data) do 
-									if type(hitmarker_data.parts) == "table" then 
-										load_addon_textures(addon_path,foldername,hitmarker_data.parts)
+									if type(hitmarker_data) == "table" then
+										if type(hitmarker_data.parts) == "table" then 
+											load_addon_textures(addon_path,foldername,hitmarker_data.parts)
+										else
+											self:log("Error: LoadHitmarkerAddons() megapack " .. addon_lua_file_path .. " returned invalid data. Expected results: [string],[table]. Got: [" .. type(hitmarker_id) .. "] " .. tostring(hitmarker_id) .. ", [" .. type(addon_data) .. "] " .. tostring(addon_data) .. ".")
+											break
+										end
+										self:AddCustomHitmarker(hitmarker_id,hitmarker_data)
 									else
-										self:log("Error: LoadHitmarkerAddons() megapack " .. addon_lua_file_path .. " returned invalid data. Expected results: [string],[table]. Got: [" .. type(id) .. "] " .. tostring(id) .. ", [" .. type(addon_data) .. "] " .. tostring(addon_data) .. ".")
-										break
+										self:log("Error: LoadHitmarkerAddons() " .. addon_lua_file_path .. " returned invalid data in sub-item. Expected results: [string],[table]. Got: [" .. type(hitmarker_id) .. "] " .. tostring(hitmarker_id) .. ", [" .. type(hitmarker_data) .. "] " .. tostring(hitmarker_data) .. ".")
 									end
-									self:AddCustomHitmarker(hitmarker_id,hitmarker_data)
 								end
 								self:log("Done loading Hitmarkers megapack " .. foldername .. ".")
-							else
+							else -- individual addon, not megapack
 								if type(addon_data.parts) == "table" then 
 									load_addon_textures(addon_path,foldername,addon_data.parts)
 								else
@@ -1435,7 +1443,7 @@ function AdvancedCrosshair:LoadHitmarkerAddons(addons_dir)
 								self:AddCustomHitmarker(addon_id,addon_data)
 							end
 						else
-							self:log("Error: LoadHitmarkerAddons() " .. addon_lua_file_path .. " returned invalid data. Expected results: [string],[table]. Got: [" .. type(id) .. "] " .. tostring(id) .. ", [" .. type(addon_data) .. "] " .. tostring(addon_data) .. ".")
+							self:log("Error: LoadHitmarkerAddons() " .. addon_lua_file_path .. " returned invalid data. Expected results: [string],[table]. Got: [" .. type(addon_id) .. "] " .. tostring(addon_id) .. ", [" .. type(addon_data) .. "] " .. tostring(addon_data) .. ".")
 						end
 					end
 				end
@@ -1517,22 +1525,42 @@ function AdvancedCrosshair:LoadHitsoundAddons(addons_dir)
 						self:log("FATAL ERROR: LoadHitsoundAddons(): " .. tostring(s_error),{color=Color.red})
 					elseif addon_lua then 
 						local addon_id,addon_data = addon_lua()
-						if addon_id == true then 
-							--assume loading is handled by the addon
-						elseif addon_id and type(addon_data) == "table" then 
-							if type(addon_data.variations_paths) == "table" then 
-								addon_data.variations = addon_data.variations or {}
-								for i,variation in pairs(addon_data.variations_paths) do
-									--write full path to soundfile which includes addon path
-									addon_data.variations[#addon_data.variations + 1] = path_util:Combine(full_addon_path,variation)
+						if addon_id and type(addon_data) == "table" then
+							if addon_id == true then --megapack
+								self:log("Loading Hitsounds megapack " .. foldername .. "...")
+								for hitsound_id,hitsound_data in pairs(addon_data) do 
+									if type(hitsound_data) == "table" then
+										if type(hitsound_data.variations_paths) == "table" then 
+											hitsound_data.variations = hitsound_data.variations or {}
+											for i,variation in pairs(hitsound_data.variations_paths) do
+												--write full path to soundfile which includes addon path
+												hitsound_data.variations[#hitsound_data.variations + 1] = path_util:Combine(full_addon_path,variation)
+											end
+										end
+										if hitsound_data.path_local then 
+											hitsound_data.path = path_util:Combine(full_addon_path,hitsound_data.path_local)
+										end
+										self:AddCustomHitsound(hitsound_id,hitsound_data)
+									else
+										self:log("Error: LoadHitsoundAddons() " .. addon_lua_file_path .. " returned invalid data in sub-item. Expected results: [string],[table]. Got: [" .. type(hitsound_id) .. "] " .. tostring(hitsound_id) .. ", [" .. type(hitsound_data) .. "] " .. tostring(hitsound_data) .. ".")
+									end
 								end
+								self:log("Done loading Hitsounds megapack " .. foldername .. ".")
+							else -- individual addon, not megapack
+								if type(addon_data.variations_paths) == "table" then 
+									addon_data.variations = addon_data.variations or {}
+									for i,variation in pairs(addon_data.variations_paths) do
+										--write full path to soundfile which includes addon path
+										addon_data.variations[#addon_data.variations + 1] = path_util:Combine(full_addon_path,variation)
+									end
+								end
+								if addon_data.path_local then 
+									addon_data.path = path_util:Combine(full_addon_path,addon_data.path_local)
+								end
+								self:AddCustomHitsound(addon_id,addon_data)
 							end
-							if addon_data.path_local then 
-								addon_data.path = path_util:Combine(full_addon_path,addon_data.path_local)
-							end
-							self:AddCustomHitsound(addon_id,addon_data)
 						else
-							self:log("Error: LoadHitsoundAddons() " .. addon_lua_file_path .. " returned invalid data. Expected results: [string],[table]. Got: [" .. type(id) .. "] " .. tostring(id) .. ", [" .. type(addon_data) .. "] " .. tostring(addon_data) .. ".")
+							self:log("Error: LoadHitsoundAddons() " .. addon_lua_file_path .. " returned invalid data. Expected results: [string],[table]. Got: [" .. type(addon_id) .. "] " .. tostring(addon_id) .. ", [" .. type(addon_data) .. "] " .. tostring(addon_data) .. ".")
 						end
 					end
 				end
