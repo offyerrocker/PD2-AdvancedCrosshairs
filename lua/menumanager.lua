@@ -282,13 +282,17 @@ AdvancedCrosshair.default_settings = {
 	crosshair_hide_while_inspecting = false,
 	crosshair_hide_while_hitmarker = false,
 	crosshair_weapon_id_overrides = { --no menu yet
+		-- weapon_override_data must be a table, as it is effectively replacing an entire crosshair settings table for this weapon
 	--EG:
 --		deagle = {
 --			crosshair_id = "pdth_classic",
 --			use_bloom = true,
 --			color = "ffffff",
---			alpha = 0.9,
---			overrides_global = true
+--			alpha = 1,
+--			overrides_global = false,
+--			hide_on_ads = false, --added in v2, deprecated in v21
+--			ads_behavior = 1, --1: no special behavior. 2: hide on ads. 3: only show on ads. added in v21
+--			scale = 1
 --		}
 	},
 	crosshair_slot_overrides = { --no menu yet/not implemented
@@ -297,8 +301,11 @@ AdvancedCrosshair.default_settings = {
 --			crosshair_id = "pdth_classic",
 --			use_bloom = true,
 --			color = "ffffff",
---			alpha = 0.5,
---			overrides_global = true
+--			alpha = 1,
+--			overrides_global = false,
+--			hide_on_ads = false, --added in v2, deprecated in v21
+--			ads_behavior = 1, --1: no special behavior. 2: hide on ads. 3: only show on ads. added in v21
+--			scale = 1
 --		}
 	},
 	hitmarker_allow_melee = true,
@@ -3697,15 +3704,22 @@ function AdvancedCrosshair:Update(t,dt)
 	self._cache.player_unit = managers.player:local_player()
 end
 
+-- this gets the user's chosen crosshair ID only, given the weapon information; does not get other settings
 function AdvancedCrosshair:GetCrosshairType(slot,weapon_id,category,firemode,is_revolver,is_akimbo)
 	local result
 	if weapon_id then
-		result = self.settings.crosshair_weapon_id_overrides[weapon_id]
+		local weapon_override_data = self.settings.crosshair_weapon_id_overrides[weapon_id]
+		if weapon_override_data and weapon_override_data.crosshair_id then
+			result = weapon_override_data.crosshair_id
+		end
 	end
 
---	if slot and not result then --todo override by slot
---		result = self.settings.crosshair_slot_overrides[slot]
---	end
+	if slot and not result then 
+		local slot_override_data = self.settings.crosshair_slot_overrides[slot]
+		if slot_override_data and slot_override_data.crosshair_id then
+			result = slot_override_data.crosshair_id
+		end
+	end
 
 	if not result then 
 		if category then 
