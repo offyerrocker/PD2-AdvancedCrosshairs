@@ -302,7 +302,6 @@ AdvancedCrosshair.default_settings = {
 --		}
 	},
 	hitmarker_allow_melee = true,
-	hitmarker_allow_ecmfeedback = true,
 	hitmarker_allow_zero_damage_hits = false,
 	hitmarker_outofrange_mode = 2,
 	hitmarker_max_count = 5,
@@ -326,7 +325,6 @@ AdvancedCrosshair.default_settings = {
 	hitmarker_kill_headshot_color = "ff0000",
 	hitmarker_kill_headshot_crit_color = "ff00ff",
 	hitsound_allow_melee = true,
-	hitsound_allow_ecmfeedback = true,
 	hitsound_allow_zero_damage_hits = false,
 	hitsound_limit_behavior = 1,
 	hitsound_max_count = 1,
@@ -1730,8 +1728,7 @@ end
 function AdvancedCrosshair:UseCompatibility_NewRaycastWeaponBaseResetCachedGadget() --deprecated in v33
 end
 
-function AdvancedCrosshair:UseCompatibility_ECMJammerFeedback()
-	return self.settings.compatibility_hook_ecmjammerbase_detectandgivedmg
+function AdvancedCrosshair:UseCompatibility_ECMJammerFeedback() -- deprecated in v44
 end
 
 function AdvancedCrosshair:IsEasterEggsEnabled()
