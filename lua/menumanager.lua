@@ -3756,7 +3756,7 @@ function AdvancedCrosshair:Load()
 		for k, v in pairs(settings_from_file) do
 			self.settings[k] = v
 		end
-		
+		file:close()
 	else
 		self:Save()
 	end
