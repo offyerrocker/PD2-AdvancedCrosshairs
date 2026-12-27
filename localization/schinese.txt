@@ -91,6 +91,8 @@
 	"menu_ach_hitmarkers_set_max_count_desc" : "最大命中标记上限 (四舍五入到整数)",
 	"menu_ach_hitmarkers_set_melee_enabled_title" : "允许近战触发",
 	"menu_ach_hitmarkers_set_melee_enabled_desc" : "如开启，近战可以触发命中标记",
+	"menu_ach_hitmarkers_set_allow_zero_damage_enabled_title" : "Trigger on zero damage hits",
+	"menu_ach_hitmarkers_set_allow_zero_damage_enabled_desc" : "If true, allows showing hitmarkers from attacks/effects that deal no damage, such as ECM/PECM Feedback.\nIf false, these don't trigger hitmarkers.",
 	"menu_ach_hitmarkers_hit_set_bitmap_title" : "命中: 设置命中标记类型",
 	"menu_ach_hitmarkers_hit_set_bitmap_desc" : "需要显示哪个标记",
 	"menu_ach_hitmarkers_hit_set_alpha_title" : "命中: 设置透明度",
@@ -152,8 +154,8 @@
 	"menu_ach_hitsounds_max_count_desc" : "击中音效上限 (四舍五入至最近整数)",
 	"menu_ach_hitsounds_set_melee_enabled_title" : "允许近战触发",
 	"menu_ach_hitsounds_set_melee_enabled_desc" : "如开启,近战可触发近战音效",
-	"menu_ach_hitsounds_set_ecmjammer_enabled_title" : "Enable ECM/PECM Jammer Triggers",
-	"menu_ach_hitsounds_set_ecmjammer_enabled_desc" : "If true, ECM Jammer and Pocket ECM Jammer ticks can trigger hitsounds",
+	"menu_ach_hitsounds_set_allow_zero_damage_enabled_title" : "Trigger on zero damage hits",
+	"menu_ach_hitsounds_set_allow_zero_damage_enabled_desc" : "If true, allows playing hitsounds from attacks/effects that deal no damage, such as ECM/PECM Feedback.\nIf false, these don't trigger hitsounds.",
 	"menu_ach_hitsounds_set_hit_bodyshot_type_title" : "击中: 身体音效",
 	"menu_ach_hitsounds_set_hit_bodyshot_type_desc" : "设置击中身体未击杀时音效",
 	"menu_ach_hitsounds_set_positional_enabled_title" : "Enable Positional Hitsounds",
@@ -213,9 +215,6 @@
 	"menu_ach_menu_compat_compatibility_copdamage_damagemelee_desc" : "Fixes potential issues with melee hit detection.",
 	"menu_ach_menu_compat_compatibility_copdamage_rollcriticalhit_title" : "CopDamage:roll_critical_hit()",
 	"menu_ach_menu_compat_compatibility_copdamage_rollcriticalhit_desc" : "Fixes potential compatibility issues with detecting critical hits on enemies.",
-	"menu_ach_menu_compat_compatibility_hook_ecmjammerbase_detectandgivedmg_title" : "ECMJammerBase._detect_and_give_dmg()",
-	"menu_ach_menu_compat_compatibility_hook_ecmjammerbase_detectandgivedmg_desc" : "If true, disables the hook that allows ACH to filter out ECM/PECM Feedback hits from playing hitsounds/hitmarkers.\nEnable this toggle if you are having compatibility issues with mods related to ECM/PECM Feedback.",
-	
 	
 	
 	"menu_ach_menu_misc_title" : "各种各样的",

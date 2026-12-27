@@ -228,14 +228,8 @@ AdvancedCrosshair.default_settings = {
 	assets_always_loaded_enabled = false,
 	compatibility_auto_detection = true,
 	compatibility_hook_playermanager_checkskill = false,
-	compatibility_hook_playerstandard_onsteelsight = false, --deprecated in v33
-	compatibility_hook_playerstandard_startactionequipweapon = false, --deprecated in v33
-	compatibility_hook_playermovementstate_enter = false, --deprecated in v33
 	compatibility_hook_copdamage_damagemelee = false,
 	compatibility_hook_copdamage_rollcriticalhit = false,
-	compatibility_hook_newraycastweaponbase_togglefiremode = false, --deprecated in v33
-	compatibility_hook_newraycastweaponbase_resetcachedgadget = false, --deprecated in v33
-	compatibility_hook_ecmjammerbase_detectandgivedmg = false, --misleading variable name- if true, DISABLES the ACH detection hook for ECM jammer damage, so ACH will not be able to disable hitsounds from ECM jammers (if hitsounds are enabled)
 	can_check_melee_headshots = false,
 	allow_messages = 1, -- (unused) 1: yes; 2: yes but no compatibility messages; 3: do not. none. never. get out of my house. die.
 	palettes = { --for colorpicker
@@ -309,6 +303,7 @@ AdvancedCrosshair.default_settings = {
 	},
 	hitmarker_allow_melee = true,
 	hitmarker_allow_ecmfeedback = true,
+	hitmarker_allow_zero_damage_hits = true,
 	hitmarker_outofrange_mode = 2,
 	hitmarker_max_count = 5,
 	hitmarker_limit_behavior = 1,
@@ -332,6 +327,7 @@ AdvancedCrosshair.default_settings = {
 	hitmarker_kill_headshot_crit_color = "ff00ff",
 	hitsound_allow_melee = true,
 	hitsound_allow_ecmfeedback = true,
+	hitsound_allow_zero_damage_hits = true,
 	hitsound_limit_behavior = 1,
 	hitsound_max_count = 1,
 	hitsound_hit_bodyshot_id = "tf2_hit",
@@ -2237,9 +2233,10 @@ end
 function AdvancedCrosshair:AllowMeleeHitmarkers()
 	return self.settings.hitmarker_allow_melee
 end
-function AdvancedCrosshair:AllowECMJammerHitmarkers()
-	return self.settings.hitmarker_allow_ecmfeedback
+function AdvancedCrosshair:AllowZeroDamageHitmarkers()
+	return self.settings.hitmarker_allow_zero_damage_hits
 end
+
 
 	--Hitsounds
 function AdvancedCrosshair:IsHitsoundEnabled()
@@ -2262,10 +2259,10 @@ end
 function AdvancedCrosshair:AllowMeleeHitsounds()
 	return self.settings.hitsound_allow_melee
 end
-
-function AdvancedCrosshair:AllowECMFeedbackHitsounds()
-	return self.settings.hitsound_allow_ecmfeedback
+function AdvancedCrosshair:AllowZeroDamageHitsounds()
+	return self.settings.hitsound_allow_zero_damage_hits
 end
+
 --************************************************--
 		--hud animate functions
 --************************************************--
@@ -3040,14 +3037,15 @@ end
 
 function AdvancedCrosshair:OnEnemyHit(unit,attack_data)
 	if attack_data.attacker_unit and (attack_data.attacker_unit == managers.player:local_player()) then 
+		local nonzero_damage = attack_data.damage and attack_data.damage > 0
 		local variant = attack_data.variant
 		if self:IsHitmarkerEnabled() then
-			if (self:AllowMeleeHitmarkers() or variant ~= "melee") and (attack_data.ach_source ~= "ecm" or self:AllowECMJammerHitmarkers()) then
+			if (self:AllowMeleeHitmarkers() or variant ~= "melee") and (self:AllowZeroDamageHitmarkers() or nonzero_damage) then
 				self:ActivateHitmarker(attack_data)
 			end
 		end
 		if self:IsHitsoundEnabled() then
-			if (self:AllowMeleeHitsounds() or variant ~= "melee") and (attack_data.ach_source ~= "ecm" or self:AllowECMFeedbackHitsounds()) then 
+			if (self:AllowMeleeHitsounds() or variant ~= "melee") and (self:AllowZeroDamageHitsounds() or nonzero_damage) then 
 				-- note swapped argument order: (unit,attack_data) --> (attack_data,unit)
 				AdvancedCrosshair:ActivateHitsound(attack_data,unit)
 			end
@@ -4035,11 +4033,11 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "ach_MenuManagerPopulateCustomMenus"
 	})
 	
 	MenuHelper:AddToggle({
-		id = "ach_hitmarkers_set_ecmfeedback_enabled",
-		title = "menu_ach_hitmarkers_set_ecmfeedback_enabled_title",
-		desc = "menu_ach_hitmarkers_set_ecmfeedback_enabled_desc",
-		callback = "callback_ach_hitmarkers_set_ecmfeedback_enabled",
-		value = AdvancedCrosshair.settings.hitmarker_allow_ecmfeedback,
+		id = "ach_hitmarkers_set_allow_zero_damage_enabled",
+		title = "menu_ach_hitmarkers_set_allow_zero_damage_enabled_title",
+		desc = "menu_ach_hitmarkers_set_allow_zero_damage_enabled_desc",
+		callback = "callback_ach_hitmarkers_set_allow_zero_damage_enabled",
+		value = AdvancedCrosshair.settings.hitmarker_allow_zero_damage_hits,
 		menu_id = AdvancedCrosshair.hitmarkers_menu_id,
 		priority = 28
 	})
@@ -4929,11 +4927,11 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "ach_MenuManagerPopulateCustomMenus"
 	})
 	
 	MenuHelper:AddToggle({
-		id = "ach_hitsounds_set_ecmfeedback_enabled",
-		title = "menu_ach_hitsounds_set_ecmfeedback_enabled_title",
-		desc = "menu_ach_hitsounds_set_ecmfeedback_enabled_desc",
-		callback = "callback_ach_hitsounds_set_ecmfeedback_enabled",
-		value = AdvancedCrosshair.settings.hitsound_allow_ecmfeedback,
+		id = "ach_hitsounds_set_allow_zero_damage_enabled",
+		title = "menu_ach_hitsounds_set_allow_zero_damage_enabled_title",
+		desc = "menu_ach_hitsounds_set_allow_zero_damage_enabled_desc",
+		callback = "callback_ach_hitsounds_set_allow_zero_damage_enabled",
+		value = AdvancedCrosshair.settings.hitsound_allow_zero_damage_hits,
 		menu_id = AdvancedCrosshair.hitsounds_menu_id,
 		priority = 28
 	})
@@ -5769,9 +5767,8 @@ Hooks:Add("MenuManagerInitialize", "ach_initmenu", function(menu_manager)
 		AdvancedCrosshair.settings.hitmarker_allow_melee = item:value() == "on"
 		AdvancedCrosshair:Save()
 	end
-	
-	MenuCallbackHandler.callback_ach_hitmarkers_set_ecmfeedback_enabled = function(self,item)
-		AdvancedCrosshair.settings.hitmarker_allow_ecmfeedback = item:value() == "on"
+	MenuCallbackHandler.callback_ach_hitmarkers_set_allow_zero_damage_enabled = function(self,item)
+		AdvancedCrosshair.settings.hitmarker_allow_zero_damage_hits = item:value() == "on"
 		AdvancedCrosshair:Save()
 	end
 	MenuCallbackHandler.callback_ach_hitmarkers_set_max_count = function(self,item)
@@ -6051,8 +6048,8 @@ Hooks:Add("MenuManagerInitialize", "ach_initmenu", function(menu_manager)
 		AdvancedCrosshair.settings.hitsound_allow_melee = item:value() == "on"
 		AdvancedCrosshair:Save()
 	end
-	MenuCallbackHandler.callback_ach_hitsounds_set_ecmfeedback_enabled = function(self,item)
-		AdvancedCrosshair.settings.hitsound_allow_ecmfeedback = item:value() == "on"
+	MenuCallbackHandler.callback_ach_hitsounds_set_allow_zero_damage_enabled = function(self,item)
+		AdvancedCrosshair.settings.hitsound_allow_zero_damage_hits = item:value() == "on"
 		AdvancedCrosshair:Save()
 	end
 	MenuCallbackHandler.callback_ach_hitsounds_set_hit_bodyshot_type = function(self,item)
@@ -6336,12 +6333,6 @@ Hooks:Add("MenuManagerInitialize", "ach_initmenu", function(menu_manager)
 	MenuCallbackHandler.callback_ach_menu_compat_compatibility_playermanager_checkskill = function(self,item)
 		local enabled = item:value() == "on"
 		AdvancedCrosshair.settings.compatibility_hook_playermanager_checkskill = enabled
-		AdvancedCrosshair:Save()
-	end
-	
-	MenuCallbackHandler.callback_ach_menu_compat_compatibility_ecmjammerbase_detectandgivedmg = function(self,item)
-		local enabled = item:value() == "on"
-		AdvancedCrosshair.settings.compatibility_hook_ecmjammerbase_detectandgivedmg = enabled
 		AdvancedCrosshair:Save()
 	end
 	
