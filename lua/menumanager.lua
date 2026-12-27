@@ -6780,6 +6780,9 @@ function AdvancedCrosshair.clbk_remove_crosshair_preview()
 end
 
 function AdvancedCrosshair.clbk_bloom_preview(crosshair_setting)
+	if not crosshair_setting.use_bloom then
+		return
+	end
 	AdvancedCrosshair.crosshair_preview_data = AdvancedCrosshair.crosshair_preview_data or AdvancedCrosshair.clbk_create_crosshair_preview(crosshair_setting)
 	local preview_data = AdvancedCrosshair.crosshair_preview_data
 	local parent_panel = preview_data and preview_data.panel
