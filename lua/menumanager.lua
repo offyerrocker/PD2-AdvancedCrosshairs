@@ -6749,12 +6749,27 @@ function AdvancedCrosshair.clbk_create_crosshair_preview(crosshair_setting)
 			layer = 1,
 			alpha = crosshair_setting.alpha
 		})
+		local parts = AdvancedCrosshair:CreateCrosshair(crosshair_preview_panel,crosshair_data,crosshair_setting)
 		AdvancedCrosshair.crosshair_preview_data = {
 			panel = preview_panel,
-			parts = AdvancedCrosshair:CreateCrosshair(crosshair_preview_panel,crosshair_data,crosshair_setting),
+			parts = parts,
 			crosshair_id = crosshair_id,
 			bloom = 0
 		}
+		
+		if crosshair_data.bloom_func then
+			for part_index,part in ipairs(parts) do
+				crosshair_data.bloom_func(part_index,part,
+					{
+						crosshair_data = crosshair_data,
+						bloom = 0,
+						scale = crosshair_setting.scale,
+						panel_w = crosshair_preview_panel:w(), -- should this be preview_panel? whatever
+						panel_h = crosshair_preview_panel:h()
+					}
+				)
+			end
+		end
 		
 		--set color here
 		for part_index,part in ipairs(AdvancedCrosshair.crosshair_preview_data.parts) do 
