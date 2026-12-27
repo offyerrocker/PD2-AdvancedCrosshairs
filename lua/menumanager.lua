@@ -2521,18 +2521,8 @@ function AdvancedCrosshair:CreateCrosshairByWeapon(unit,weapon_index)
 		weapon_category = "akimbo_" .. weapon_category
 	end
 	for _,firemode in pairs(self.VALID_WEAPON_FIREMODES) do
-		local crosshair_id = self:GetCrosshairType(weapon_index,weapon_id,weapon_category,firemode,is_revolver,is_akimbo)
+		local crosshair_id,crosshair_setting = self:GetCrosshairType(weapon_index,weapon_id,weapon_category,firemode,is_revolver,is_akimbo)
 		local crosshair_tweakdata = self._crosshair_data[crosshair_id]
-		local crosshair_setting = weapon_category and self.settings.crosshairs[weapon_category] and self.settings.crosshairs[weapon_category][firemode]
-		if crosshair_setting then 
-			if crosshair_setting.overrides_global then 
-				--crosshair_setting = crosshair_setting --boy i sure hope it do
-			else
-				crosshair_setting = self.settings.crosshair_global
-			end
-		else
-			crosshair_setting = self.DEFAULT_CROSSHAIR_OPTIONS
-		end
 		
 		local firemode_panel = weapon_panel:panel({
 			name = firemode,
@@ -2573,17 +2563,7 @@ function AdvancedCrosshair:CreateCrosshairByWeapon(unit,weapon_index)
 				if underbarrel_is_akimbo then 
 					underbarrel_category = "akimbo_" .. underbarrel_category 
 				end
-				local underbarrel_crosshair_id = self:GetCrosshairType(nil,underbarrel_id,underbarrel_category,firemode,underbarrel_is_revolver,underbarrel_is_akimbo)
-				local crosshair_setting = self.settings.crosshairs[underbarrel_category][firemode]
-				if crosshair_setting then 
-					if crosshair_setting.overrides_global then 
-						--no nothing, everything is in order
-					else
-						crosshair_setting = self.settings.crosshair_global
-					end
-				else
-					crosshair_setting = self.DEFAULT_CROSSHAIR_OPTIONS
-				end			
+				local underbarrel_crosshair_id,crosshair_setting = self:GetCrosshairType(nil,underbarrel_id,underbarrel_category,firemode,underbarrel_is_revolver,underbarrel_is_akimbo)
 				local underbarrel_firemode_panel = underbarrel_panel:panel({
 					name = firemode,
 					visible = false,
@@ -3704,20 +3684,25 @@ function AdvancedCrosshair:Update(t,dt)
 	self._cache.player_unit = managers.player:local_player()
 end
 
--- this gets the user's chosen crosshair ID only, given the weapon information; does not get other settings
+-- gets id and relevant crosshair settings table
 function AdvancedCrosshair:GetCrosshairType(slot,weapon_id,category,firemode,is_revolver,is_akimbo)
-	local result
+	local result,weapon_settings
+	
+	-- weapon specific override
 	if weapon_id then
 		local weapon_override_data = self.settings.crosshair_weapon_id_overrides[weapon_id]
 		if weapon_override_data and weapon_override_data.crosshair_id then
 			result = weapon_override_data.crosshair_id
+			weapon_settings = weapon_override_data
 		end
 	end
 
+	-- slot specific override 
 	if slot and not result then 
 		local slot_override_data = self.settings.crosshair_slot_overrides[slot]
 		if slot_override_data and slot_override_data.crosshair_id then
 			result = slot_override_data.crosshair_id
+			weapon_settings = slot_override_data
 		end
 	end
 
@@ -3725,21 +3710,23 @@ function AdvancedCrosshair:GetCrosshairType(slot,weapon_id,category,firemode,is_
 		if category then 
 			if not (self.settings.crosshairs[category] and self.settings.crosshairs[category][firemode]) then 
 				self:log("ERROR: GetCrosshairType() Bad category [" .. tostring(category) .. "] / firemode [" .. tostring(firemode) .. "]")
-				return self.DEFAULT_CROSSHAIR_OPTIONS.crosshair_id
+				return self.DEFAULT_CROSSHAIR_OPTIONS.crosshair_id,self.DEFAULT_CROSSHAIR_OPTIONS
 			end
 			
 			local crosshair_setting = self.settings.crosshairs[category][firemode]
 			if not crosshair_setting.overrides_global then 
 				result = self.settings.crosshair_global.crosshair_id
+				weapon_settings = self.settings.crosshair_global
 			else
 				result = crosshair_setting.crosshair_id
+				weapon_settings = crosshair_setting
 			end
 		end
 	end
 	if result and self._crosshair_data[result] then
-		return result 
+		return result,weapon_settings
 	end
-	return self.DEFAULT_CROSSHAIR_OPTIONS.crosshair_id
+	return self.DEFAULT_CROSSHAIR_OPTIONS.crosshair_id,self.DEFAULT_CROSSHAIR_OPTIONS
 end
 
 
